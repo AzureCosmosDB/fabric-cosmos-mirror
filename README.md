@@ -9,6 +9,35 @@ the Fabric source connection's **authentication model: OAuth2 or Workspace Ident
 Firewall rules and VNet data gateways are setup methods within those configurations,
 not replacements for the account's network mode.
 
+## Support at a glance
+
+| Account networking | NSP / connection setup | Workspace Identity | OAuth2 |
+| --- | --- | :---: | :---: |
+| [All networks](#public-access-all-networks) | No NSP | ✅ | ⛔ |
+| | NSP Transition | ✅ | ⛔ |
+| | NSP Enforced | ✅ | ⛔ |
+| [Selected networks](#public-access-selected-networks) | No NSP, cloud connection | ✅ | ⛔ |
+| | No NSP, VNet data gateway | ⏸️ | ⛔ |
+| | NSP Transition | ✅ | ⛔ |
+| | NSP Enforced | ⚠️ | ⛔ |
+| [Disabled + Private Endpoint](#private-endpoint-public-access-disabled) | No NSP, cloud connection | ✅ | ⛔ |
+| | No NSP, VNet data gateway | ❌ | ⚠️ |
+| | NSP Transition | ✅ | ⛔ |
+| | NSP Enforced | ✅ | ⛔ |
+| [Secured by perimeter](#public-access-secured-by-perimeter) | No NSP association | ✅ | ⛔ |
+| | NSP Transition | ✅ | ⛔ |
+| | NSP Enforced | ✅ | ⛔ |
+
+✅ Passed: initial and incremental replication verified &nbsp;·&nbsp;
+⚠️ Initial data only &nbsp;·&nbsp;
+❌ Rejected by the service &nbsp;·&nbsp;
+⛔ Blocked: not tested because new OAuth2 connections could not be created; not a claim of no support &nbsp;·&nbsp;
+⏸️ Deferred: required feature unavailable
+
+Every ✅ and ⚠️ configuration has a runnable sample in all six languages. Several
+results depend on prerequisites such as trusted-workspace access, a private
+endpoint, or Fabric service-tag rules; see the detailed tables below.
+
 ## Configuration support
 
 Choose the Cosmos DB account's networking setting, then find the authentication

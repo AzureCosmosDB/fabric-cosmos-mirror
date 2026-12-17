@@ -129,7 +129,7 @@ async function run(config: ObjectValue, step: string, checkOnly: boolean) {
   };
   // A matching name is not enough: capacity and subnet must also agree before reuse.
   const gateways = (await api.items(api.base + "/gateways")).filter((g) =>
-    equalsIgnoreCase(asString(g.displayName), asString(config.gatewayName)),
+    equalsIgnoreCase(optionalString(g.displayName), asString(config.gatewayName)),
   );
   if (gateways.length > 1) {
     fail("Ambiguous gatewayName");
@@ -278,7 +278,7 @@ async function run(config: ObjectValue, step: string, checkOnly: boolean) {
   }
   if (
     (await api.items(workspaceUrl + "/mirroredDatabases")).some((m) =>
-      equalsIgnoreCase(asString(m.displayName), asString(config.mirrorName)),
+      equalsIgnoreCase(optionalString(m.displayName), asString(config.mirrorName)),
     )
   ) {
     fail(

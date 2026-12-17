@@ -117,7 +117,7 @@ export async function run(config: ObjectValue, checkOnly: boolean, network?: Net
   if (
     mirrors.some(
       (m) =>
-        asString(m.displayName).toLowerCase() ===
+        optionalString(m.displayName).toLowerCase() ===
         asString(config.mirrorName).toLowerCase(),
     )
   ) {

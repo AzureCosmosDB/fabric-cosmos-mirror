@@ -217,6 +217,18 @@ class PrivateTests(unittest.TestCase):
             private.run_private(CONFIG, self.api, "mirror")
         self.assertEqual(self.api.writes, [])
 
+    def test_null_display_names_in_listings_are_ignored(self):
+        real_items = self.api.items
+
+        def items(url):
+            extra = [dict(id="unnamed", displayName=None), dict(id="missing")]
+            return extra + real_items(url) if url.endswith(("/gateways", "/mirroredDatabases")) else real_items(url)
+
+        self.api.items = items
+        private.run_private(CONFIG, self.api, "gateway", True)
+        private.run_private(CONFIG, self.api, "mirror", True)
+        self.assertEqual(self.api.writes, [])
+
     def test_missing_container_fails_before_gateway_changes(self):
         with self.assertRaisesRegex(ValueError, "containers"):
             private.run_private(CONFIG | dict(containers=["Missing"]), self.api, "gateway")

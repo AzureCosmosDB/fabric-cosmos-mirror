@@ -81,7 +81,7 @@ api GET "$(arm "sqlDatabases/$(encode "$DATABASE_NAME")")" >/dev/null
 AVAILABLE=$(items "$(arm "sqlDatabases/$(encode "$DATABASE_NAME")/containers")")
 jq -e --argjson c "$CONFIGURATION_JSON" '(($c.containers // []) - [.[].name])|length==0' <<<"$AVAILABLE" >/dev/null || die "One or more containers do not exist"
 MIRRORS=$(items "$WORKSPACE_URL/mirroredDatabases")
-jq -e --arg n "$MIRROR_NAME" 'all(.[]; (.displayName|ascii_downcase)!=($n|ascii_downcase))' <<<"$MIRRORS" >/dev/null || die "Mirror already exists; choose a new mirrorName. Nothing was changed."
+jq -e --arg n "$MIRROR_NAME" 'all(.[]; (.displayName // ""|ascii_downcase)!=($n|ascii_downcase))' <<<"$MIRRORS" >/dev/null || die "Mirror already exists; choose a new mirrorName. Nothing was changed."
 ENDPOINT=$(jq -r '.properties.documentEndpoint' <<<"$SOURCE")
 # Reuse a named connection only when its source account and Workspace Identity type match.
 CONNECTIONS=$(items "$BASE/connections")

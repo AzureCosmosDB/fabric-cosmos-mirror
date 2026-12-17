@@ -90,7 +90,7 @@ EXPECTED=$(jq -cn --argjson config "$CONFIGURATION_JSON" --arg capacityId "$CAPA
 }')
 # Reuse only a matching type/capacity/subnet, not merely a matching display name.
 GATEWAYS=$(items "$BASE/gateways")
-MATCHES=$(jq --arg n "$GATEWAY_NAME" '[.[]|select((.displayName|ascii_downcase)==($n|ascii_downcase))]' <<<"$GATEWAYS")
+MATCHES=$(jq --arg n "$GATEWAY_NAME" '[.[]|select((.displayName // ""|ascii_downcase)==($n|ascii_downcase))]' <<<"$GATEWAYS")
 [[ $(jq length <<<"$MATCHES") -le 1 ]] || die "Ambiguous gatewayName"
 GATEWAY=$(jq -c '.[0] // {}' <<<"$MATCHES")
 GATEWAY_ID=$(jq -r '.id // ""' <<<"$GATEWAY")
@@ -184,7 +184,7 @@ jq -e --arg g "$GATEWAY_ID" --arg e "$ENDPOINT" '.connectivityType=="VirtualNetw
     if startswith("{") then fromjson.host else . end | rtrimstr("/")|ascii_downcase)==($e|rtrimstr("/")|ascii_downcase))' \
   <<<"$CONNECTION" >/dev/null || die "Connection must be OAuth2 / CosmosDB on this gateway and source account"
 MIRRORS=$(items "$WORKSPACE_URL/mirroredDatabases")
-jq -e --arg n "$MIRROR_NAME" 'all(.[]; (.displayName|ascii_downcase)!=($n|ascii_downcase))' <<<"$MIRRORS" >/dev/null || die "Mirror already exists; choose a new mirrorName. Nothing was changed."
+jq -e --arg n "$MIRROR_NAME" 'all(.[]; (.displayName // ""|ascii_downcase)!=($n|ascii_downcase))' <<<"$MIRRORS" >/dev/null || die "Mirror already exists; choose a new mirrorName. Nothing was changed."
 if $CHECK; then
   log "CHECK ONLY: gateway, trusted access and OAuth2 connection validated; no changes made."
   exit 0

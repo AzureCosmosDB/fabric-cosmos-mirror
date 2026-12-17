@@ -170,7 +170,7 @@ def run_private(config, api, step, check_only=False):
     matches = [
         g
         for g in api.items(api.base + "/gateways")
-        if g["displayName"].lower() == config["gatewayName"].lower()
+        if (g.get("displayName") or "").lower() == config["gatewayName"].lower()
     ]
     if len(matches) > 1:
         raise ValueError("Ambiguous gatewayName")
@@ -266,7 +266,7 @@ def run_private(config, api, step, check_only=False):
     connection = api.request("GET", api.base + "/connections/" + config["connectionId"])
     validate_connection(connection, gateway["id"], properties["documentEndpoint"])
     if any(
-        m["displayName"].lower() == config["mirrorName"].lower()
+        (m.get("displayName") or "").lower() == config["mirrorName"].lower()
         for m in api.items(workspace_url + "/mirroredDatabases")
     ):
         raise ValueError(
